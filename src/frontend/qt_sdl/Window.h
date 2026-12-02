@@ -240,6 +240,7 @@ private slots:
 
     void onFullscreenToggled();
     void onScreenEmphasisToggled();
+    void onOpenSoundCatalog();  // ff-bgm1x
 
 private:
     virtual void closeEvent(QCloseEvent* event) override;
@@ -351,6 +352,9 @@ public:
     QAction* actShowOSD;
     QAction* actLimitFramerate;
     QAction* actAudioSync;
+    QAction* actBgm1x;  // ff-bgm1x
+    QAction* actFfCutscenes;  // ff-bgm1x
+    QAction* actMenuSounds1x;  // ff-bgm1x
 
     QAction* actAbout;
 };

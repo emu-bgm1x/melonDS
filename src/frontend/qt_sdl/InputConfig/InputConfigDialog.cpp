@@ -29,6 +29,7 @@
 #include "InputConfigDialog.h"
 #include "ui_InputConfigDialog.h"
 #include "MapButton.h"
+#include "../FfSoundLab.h"  // ff-audio1x
 
 
 using namespace melonDS;
@@ -155,6 +156,8 @@ void InputConfigDialog::populatePage(QWidget* page,
 
         group_layout->addWidget(label, i, 0);
         group_layout->addWidget(btn, i, 1);
+        // ff-audio1x: 소리 분류 단축키는 1x Lab 묶음에서만 보인다
+        if (!ffSoundLab() && QString(labelStr) == "Open sound classification") { label->hide(); btn->hide(); }
         i++;
     }
     group_layout->setRowStretch(labels.size(), 1);
@@ -173,6 +176,7 @@ void InputConfigDialog::populatePage(QWidget* page,
 
         group_layout->addWidget(label, i, 0);
         group_layout->addWidget(btn, i, 1);
+        if (!ffSoundLab() && QString(labelStr) == "Open sound classification") { label->hide(); btn->hide(); }
         i++;
     }
     group_layout->setRowStretch(labels.size(), 1);

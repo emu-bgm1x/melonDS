@@ -2,6 +2,9 @@ include(CMakeDependentOption)
 
 include(FixInterfaceIncludes)
 
+# ff-audio1x: ON = "1x Lab" build with the sound classification window (default build has none)
+option(FFBGM_SOUND_LAB "ff-audio1x: build the sound classification window (1x Lab)" OFF)
+
 set(SOURCES_QT_SDL
     main.cpp
     main_shaders.h
@@ -9,6 +12,9 @@ set(SOURCES_QT_SDL
     Window.cpp
     EmuInstance.cpp
     EmuInstanceAudio.cpp
+    BgmReplacer.cpp
+    NitroSynth.cpp
+    NitroStrm.cpp
     EmuInstanceInput.cpp
     EmuThread.cpp
     CheatImportDialog.cpp
@@ -60,6 +66,11 @@ set(SOURCES_QT_SDL
     LANDialog.cpp
     NetplayDialog.cpp
 )
+if (FFBGM_SOUND_LAB)
+    list(APPEND SOURCES_QT_SDL SoundCatalog.cpp SoundPreview.cpp SoundCatalogDialog.cpp)
+    add_compile_definitions(FFBGM_SOUND_LAB)
+endif()
+
 
 option(USE_QT6 "Use Qt 6 instead of Qt 5" ON)
 

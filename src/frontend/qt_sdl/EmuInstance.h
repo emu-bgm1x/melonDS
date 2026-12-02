@@ -55,6 +55,9 @@ enum
     HK_GuitarGripRed,
     HK_GuitarGripYellow,
     HK_GuitarGripBlue,
+    HK_BgmToggle,  // ff-bgm1x: BGM 1배속 유지 켜기/끄기
+    HK_CutsceneFfToggle,  // ff-bgm1x: 연출 중에도 배속 켜기/끄기
+    HK_SoundCatalog,  // ff-bgm1x: 소리 분류 창 열기
     HK_MAX
 };
 
@@ -79,6 +82,8 @@ enum
 
 bool isRightModKey(QKeyEvent* event);
 int getEventKeyVal(QKeyEvent* event);
+
+class BgmReplacer;
 
 class EmuInstance
 {
@@ -372,8 +377,13 @@ private:
     bool isTouching;
     melonDS::u16 touchX, touchY;
 
+    BgmReplacer* bgmReplacer = nullptr;  // ff-bgm1x
+
     friend class EmuThread;
     friend class MainWindow;
+    friend class BgmReplacer;
+    friend class SoundCatalogDialog;  // ff-bgm1x
+    friend class AudioSettingsDialog;  // ff-bgm1x: 효과음 볼륨
 };
 
 #endif //EMUINSTANCE_H

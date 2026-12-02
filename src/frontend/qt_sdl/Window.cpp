@@ -77,6 +77,11 @@
 //#include "main_shaders.h"
 
 #include "EmuInstance.h"
+#include "BgmReplacer.h"  // ff-bgm1x
+#include "FfSoundLab.h"  // ff-audio1x
+#ifdef FFBGM_SOUND_LAB
+#include "SoundCatalogDialog.h"  // ff-bgm1x
+#endif
 #include "ArchiveUtil.h"
 #include "CameraManager.h"
 #include "Window.h"
@@ -669,6 +674,45 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
             actAudioSync = menu->addAction("Audio sync");
             actAudioSync->setCheckable(true);
             connect(actAudioSync, &QAction::triggered, this, &MainWindow::onChangeAudioSync);
+
+            // ff-bgm1x
+            menu->addSeparator();
+            actBgm1x = menu->addAction("Keep BGM at 1x speed");
+            actBgm1x->setCheckable(true);
+            connect(actBgm1x, &QAction::triggered, this, [this](bool checked)
+            {
+                emuInstance->bgmReplacer->requestEnabled(checked);
+                emuInstance->getLocalConfig().SetBool("Bgm1x", checked);
+                Config::Save();
+            });
+            actFfCutscenes = menu->addAction("Fast forward during cutscenes");
+            actFfCutscenes->setCheckable(true);
+            connect(actFfCutscenes, &QAction::triggered, this, [this](bool checked)
+            {
+                emuInstance->bgmReplacer->setFastForwardCutscenes(checked);
+                emuInstance->getLocalConfig().SetBool("FfCutscenes", checked);
+                Config::Save();
+            });
+            actMenuSounds1x = menu->addAction("Keep sound effects at 1x speed");
+            actMenuSounds1x->setCheckable(true);
+            connect(actMenuSounds1x, &QAction::triggered, this, [this](bool checked)
+            {
+                emuInstance->bgmReplacer->setSfx1x(checked);
+                emuInstance->getLocalConfig().SetBool("MenuSounds1x", checked);
+                Config::Save();
+            });
+            if (ffSoundLab())
+            {
+                QAction* actSoundCatalog = menu->addAction("Sound classification... (ff-bgm1x)");
+                connect(actSoundCatalog, &QAction::triggered, this, &MainWindow::onOpenSoundCatalog);
+            }
+            // 단축키로 바꾼 값도 메뉴를 열 때 반영한다
+            connect(menu, &QMenu::aboutToShow, this, [this]
+            {
+                actBgm1x->setChecked(emuInstance->bgmReplacer->wantEnabled());
+                actFfCutscenes->setChecked(emuInstance->bgmReplacer->fastForwardCutscenes());
+                actMenuSounds1x->setChecked(emuInstance->bgmReplacer->sfxAt1x());
+            });
         }
         {
             QMenu * menu = menubar->addMenu("Help");
@@ -826,8 +870,21 @@ void MainWindow::saveEnabled(bool enabled)
     enabledSaved = true;
 }
 
+// ff-bgm1x: 소리 분류 창 (메뉴, 단축키)
+void MainWindow::onOpenSoundCatalog()
+{
+#ifdef FFBGM_SOUND_LAB
+    if (emuInstance) SoundCatalogDialog::openDlg(this, emuInstance);
+#endif
+}
+
 void MainWindow::closeEvent(QCloseEvent* event)
 {
+    // ff-bgm1x: 소리 분류 창이 열려 있으면 먼저 닫는다 (에뮬레이터가 정리된 뒤에 닫히면 사라진 것을 건드린다)
+#ifdef FFBGM_SOUND_LAB
+    SoundCatalogDialog::closeFor(emuInstance);
+#endif
+
     if (emuInstance)
     {
         if (windowID == 0)

@@ -157,6 +157,7 @@ signals:
     void autoScreenSizingChange(int sizing);
 
     void windowFullscreenToggle();
+    void windowSoundCatalog();  // ff-bgm1x: 소리 분류 창 단축키
 
     void swapScreensToggle();
     void screenEmphasisToggle();
